@@ -1,0 +1,6 @@
+<resources>
+    <string name="yuno_commands">Local commands</string>
+    <string name="yuno_equalizer">Equalizer</string>
+    <string name="yuno_skip">Skip %1$s</string>
+    <string name="yuno_undo">Undo skip</string>
+</resources>

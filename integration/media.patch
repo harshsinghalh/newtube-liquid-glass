@@ -1,0 +1,70 @@
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/innertube/impl/MediaItemFormatInfoImpl.kt b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/innertube/impl/MediaItemFormatInfoImpl.kt
+index 6769e87..04126f5 100644
+--- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/innertube/impl/MediaItemFormatInfoImpl.kt
++++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/innertube/impl/MediaItemFormatInfoImpl.kt
+@@ -218,6 +218,7 @@ internal data class MediaItemFormatInfoImpl(private val playerResult: PlayerResu
+             return null
+         }
+ 
++        if (_storyboardSpec?.contains("|") == true) return com.yuno.core.SpriteSheet.parse(_storyboardSpec)
+         val storyParser = YouTubeStoryParser.from(_storyboardSpec)
+         storyParser.setSegmentDurationUs(segmentDurationUs)
+ 
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/service/YouTubeMediaItemService.java b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/service/YouTubeMediaItemService.java
+index b27f15b..feb29d9 100644
+--- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/service/YouTubeMediaItemService.java
++++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/service/YouTubeMediaItemService.java
+@@ -820,16 +820,12 @@ public class YouTubeMediaItemService implements MediaItemService {
+ 
+     @Override
+     public List<SponsorSegment> getSponsorSegments(String videoId) {
+-        SegmentList segmentList = getSponsorBlockService().getSegmentList(videoId);
+-
+-        return YouTubeSponsorSegment.from(segmentList);
++        return com.yuno.core.SponsorLookup.fetch(videoId, java.util.Collections.singleton("sponsor"));
+     }
+ 
+     @Override
+     public List<SponsorSegment> getSponsorSegments(String videoId, Set<String> categories) {
+-        SegmentList segmentList = getSponsorBlockService().getSegmentList(videoId, categories);
+-
+-        return YouTubeSponsorSegment.from(segmentList);
++        return com.yuno.core.SponsorLookup.fetch(videoId, categories);
+     }
+ 
+     @Override
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/service/data/YouTubeMediaItemFormatInfo.java b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/service/data/YouTubeMediaItemFormatInfo.java
+index 815952a..7606995 100644
+--- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/service/data/YouTubeMediaItemFormatInfo.java
++++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/service/data/YouTubeMediaItemFormatInfo.java
+@@ -382,6 +382,7 @@ public class YouTubeMediaItemFormatInfo implements MediaItemFormatInfo {
+             return null;
+         }
+ 
++        if (mStoryboardSpec.contains("|")) return com.yuno.core.SpriteSheet.parse(mStoryboardSpec);
+         YouTubeStoryParser storyParser = YouTubeStoryParser.from(mStoryboardSpec);
+         storyParser.setSegmentDurationUs(getSegmentDurationUs());
+         // TODO: need to calculate real segment shift for 60 hrs streams (e.g. euronews live)
+diff --git a/youtubeapi/src/test/java/com/liskovsoft/youtubeapi/innertube/impl/MediaItemFormatInfoImplTest.kt b/youtubeapi/src/test/java/com/liskovsoft/youtubeapi/innertube/impl/MediaItemFormatInfoImplTest.kt
+index 41fe69b..f28ddbd 100644
+--- a/youtubeapi/src/test/java/com/liskovsoft/youtubeapi/innertube/impl/MediaItemFormatInfoImplTest.kt
++++ b/youtubeapi/src/test/java/com/liskovsoft/youtubeapi/innertube/impl/MediaItemFormatInfoImplTest.kt
+@@ -77,6 +77,18 @@ class MediaItemFormatInfoImplTest {
+         assertEquals(MediaFormat.FORMAT_TYPE_DASH, formatInfo.getAdaptiveFormats()?.first()?.getFormatType())
+     }
+ 
++    @Test
++    fun recordedPlayerResponsesProvideNativeScrubFrames() {
++        for (name in listOf("regular", "sabr_only")) {
++            val response = parsePlayerResponse("player/web/2025.11.10_player_$name.json")
++            val sheet = MediaItemFormatInfoImpl(response).createStoryboard() as com.yuno.core.SpriteSheet
++            assertEquals(355, sheet.frameCount())
++            assertEquals(90_000, sheet.groupDurationMS)
++            assertTrue(sheet.getGroupUrl(2).contains("storyboard3_L3/M2.jpg"))
++            assertTrue(sheet.getGroupUrl(2).contains("sigh="))
++        }
++    }
++
+     private fun parsePlayerResponse(path: String) =
+         Gson().fromJson(TestHelpers.readResource(path), PlayerResult::class.java)
+ }
