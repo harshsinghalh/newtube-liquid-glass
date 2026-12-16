@@ -1,0 +1,70 @@
+YUNO GLASS    /    ANDROID 2.0.0    /    PERSONAL BUILD
+
+Yuno-2.0.apk     91,821,304 bytes
+SHA-256          647ccc1caf05aec4446a09267bc52de62472d86726da1ed6007c7b2706897553
+Certificate SHA-256
+8be71d4456cb43d7b022f841f96af2d2f39c6676bfe4c782dda6120a00b8bc3c
+
+INSTALLATION
+
+For ARM64 and ARMv7 Android 7+ phones and tablets. Open the downloaded APK on
+the phone to install. This independently signed release uses com.yuno.glass,
+version code 20000, and can be installed alongside upstream versions.
+It has separate app data. Accounts, preferences, history and downloads from
+other apps are not automatically imported. The upstream updater is disabled.
+The release branch includes build instructions and excludes the signing key.
+
+BUILD AND CHECKS
+
+JDK 21, Gradle 9.6.1, Android SDK 37.0, Build Tools 36.0.0, NDK r27d,
+Rust 1.90.0. Release assembly and fatal-issue Android lint checks passed.
+apksigner verified the APK v2 signature. zipalign verified 16 KiB ZIP alignment.
+All ARM64 native libraries passed the 16 KiB ELF segment-alignment check.
+Both packaged Rust libraries matched their release outputs and exported all
+three JNI entry points. APK and source archive CRC checks passed.
+The merged manifest excludes package installation, deletion and overlay permissions.
+
+AUTOMATED TESTS
+
+1283 JVM tests passed, 0 failed, 1 optional benchmark skipped.
+  Mobile app   869 passed, 1 skipped
+  Shared controllers   338 passed, 0 skipped
+  SABR playback   51 passed, 0 skipped
+  Selected YouTube API fixtures   25 passed, 0 skipped
+9 Rust tests passed, 0 failed. Rust formatting checks passed.
+The skipped SourceBuildCpuBenchTest requires a separate benchmark fixture.
+The JVM run includes JUnit and Robolectric, host JNI calls into Rust and
+render checks at 320x180, 360x203, 640x320, 800x360 and 1024x600 mdpi.
+Player.png is a render of the actual Android controls on a synthetic background.
+YouTube API coverage is limited to MediaItemFormatInfoImplTest, VodDeliveryTest,
+VideoInfoParsingTest, LockupShortsTest and FormatCacheScopeTest. Recorded
+player responses cover storyboard parsing for standard and SABR sources.
+The full live network and authenticated integration suites were not run.
+
+SCOPE AND DEVICE CHECKS STILL NEEDED
+
+The app uses NewTube as its base. Rust handles delivery decisions, download
+quality, language selection, storyboard parsing, sponsor data, seek bounds and
+English command recognition. Java and Kotlin retain service calls, extraction,
+accounts, feeds, casting, UI and Media3 playback. A complete Rust migration and
+full parity with both original apps remain unfinished. The controls adapt
+Euthopiar's player design to YouTube. The OTT server switcher is omitted.
+Shorts is an optional grid without the original vertical feed or prefetch bank.
+SponsorBlock offers a manual Skip sponsor button for known segments with Undo.
+This does not guarantee skipping every ad. The assistant uses a small local
+intent classifier. No generative language model or 99% accuracy is claimed.
+Typed commands work without speech. Voice requires Android 12+, a supported
+on-device English recognizer, a downloaded speech pack and microphone access.
+
+No device or hardware-accelerated Android emulator was available. Installation,
+online playback, sign-in, offline saves, casting, caption/dub selection, gestures,
+audio effects, picture-in-picture and voice recognition still need device testing.
+No performance claims are made. Before public distribution, review service
+terms and rights to the Euthopiar artwork. See README.md and notices on the release branch.
+
+BASE REVISIONS
+
+danielkanan/Yuno          9e575fe4cff72bbebee4afcd0a5c5bc9110c7e1c
+aleixrodriala/newtube     6f96a1b42bb9272935360d7e5aec34d35f2753f0
+MediaServiceCore          52fecea0b697987739813cc747148671bed3f49e
+SharedModules             252138054d130b19de9826e45592cfb893f44f86
