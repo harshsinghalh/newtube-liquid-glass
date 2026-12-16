@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
-git submodule update --init --recursive
+git submodule update --init
 if git -C MediaServiceCore apply --check ../integration/media.patch 2>/dev/null; then
     git -C MediaServiceCore apply --whitespace=nowarn ../integration/media.patch
 else
